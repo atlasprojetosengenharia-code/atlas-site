@@ -1,100 +1,69 @@
-import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import PageHero from '../components/PageHero'
-import { Instagram, Reveal } from '../components/ui'
+import { useSearchParams } from 'react-router-dom'
+import { PageTop } from '../components/Layout'
+import { services } from '../config/services'
 import { site } from '../config/site'
+import { wa } from '../lib'
 
-const services = ['Cálculo estrutural', 'Projeto arquitetônico', 'Orçamentação', 'Administração de obras', 'Contenções / Geotecnia', 'Outro']
-
-const field = 'w-full border-b border-mist/25 bg-transparent py-3 text-mist placeholder:text-mist/35 transition-colors focus:border-steel focus:outline-none'
+const fases = ['Ainda é uma ideia', 'Tenho o terreno', 'Tenho projeto de arquitetura', 'Obra em andamento', 'Imóvel já construído']
 
 export default function Contact() {
-  const [sent, setSent] = useState<'' | 'email' | 'whatsapp'>('')
+  const [q] = useSearchParams()
+  const [sent, setSent] = useState<{ via: 'email' | 'whatsapp'; href: string } | null>(null)
+  const inicial = services.find((s) => s.id === q.get('servico'))?.name ?? ''
 
-  /*
-   * Sem backend: o envio abre o WhatsApp da Atlas com a mensagem pronta.
-   * O botão secundário abre o aplicativo de e-mail (mailto).
-   */
+  // Sem backend: abre o WhatsApp (ou o e-mail) com a mensagem pronta.
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const byEmail = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'email'
+    const mail = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'email'
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
-    const body = `Nome: ${d.nome}\nE-mail: ${d.email}\nTelefone: ${d.telefone || '-'}\nServiço: ${d.servico}\n\n${d.mensagem}`
-    if (byEmail) {
-      window.location.href = `mailto:${site.email}?subject=${encodeURIComponent('Contato pelo site: ' + d.servico)}&body=${encodeURIComponent(body)}`
-    } else {
-      const msg = `Olá! Vim pelo site da Atlas.\n\n${body}`
-      window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
-    }
-    setSent(byEmail ? 'email' : 'whatsapp')
+    const body = `Nome: ${d.nome}\nCidade: ${d.cidade}\nServiço: ${d.servico}\nFase: ${d.fase}\n\n${d.mensagem}`
+    const href = mail ? `mailto:${site.email}?subject=${encodeURIComponent('Pedido pelo site: ' + d.servico)}&body=${encodeURIComponent(body)}` : wa(`Olá! Vim pelo site da Atlas.\n\n${body}`)
+    if (mail) window.location.href = href
+    else window.open(href, '_blank', 'noopener')
+    setSent({ via: mail ? 'email' : 'whatsapp', href })
   }
-
-  const items = [
-    site.email && { icon: Mail, label: 'E-mail', value: site.email, href: `mailto:${site.email}` },
-    site.phone && { icon: Phone, label: 'Telefone', value: site.phone, href: `tel:+55${site.phone.replace(/\D/g, '')}` },
-    site.whatsapp && { icon: MessageCircle, label: 'WhatsApp', value: 'Conversar agora', href: `https://wa.me/${site.whatsapp}` },
-    site.instagram && { icon: Instagram, label: 'Instagram', value: `@${site.instagram}`, href: `https://instagram.com/${site.instagram}` },
-    site.city && { icon: MapPin, label: 'Localização', value: site.city },
-  ].filter(Boolean) as { icon: typeof Mail; label: string; value: string; href?: string }[]
 
   return (
     <>
-      <PageHero eyebrow="Contato" title={<>Conte sobre o seu <em>projeto</em></>}>
-        Descreva o que você precisa e retornamos com os próximos passos.
-      </PageHero>
+      <PageTop title="Peça uma proposta">Diga o serviço, a cidade e a fase em que a obra ou o imóvel está. Arquivos podem ser enviados depois, na conversa.</PageTop>
+      <section className="wrap band grid gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <dl className="grid content-start gap-7">
+          <div><dt className="text-slate">WhatsApp</dt><dd className="mt-1 text-xl font-semibold"><a className="txt" href={wa()} target="_blank" rel="noopener noreferrer">{site.phone}</a></dd></div>
+          <div><dt className="text-slate">E-mail</dt><dd className="mt-1 font-semibold"><a className="txt" href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+          <div><dt className="text-slate">Instagram</dt><dd className="mt-1 font-semibold"><a className="txt" href={`https://instagram.com/${site.instagram}`} target="_blank" rel="noopener noreferrer">@{site.instagram}</a></dd></div>
+          <div><dt className="text-slate">Escritório</dt><dd className="mt-1 font-semibold">{site.city}</dd></div>
+        </dl>
 
-      <section className="bg-navy py-20">
-        <div className="mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-[1fr_1.3fr]">
-          <Reveal>
-            <ul className="space-y-8">
-              {items.map(({ icon: Icon, label, value, href }) => (
-                <li key={label} className="flex items-start gap-5">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-mist/20">
-                    <Icon size={18} className="text-steel" />
-                  </span>
-                  <div>
-                    <p className="eyebrow !text-[0.65rem]">{label}</p>
-                    {href ? (
-                      <a href={href} className="link-u mt-1 inline-block text-lg">
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="mt-1 text-lg">{value}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <img src="/brand/seal-light.png" alt="" className="mt-16 hidden w-40 opacity-20 lg:block" />
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <form onSubmit={submit} className="grid gap-8 rounded-2xl border border-mist/10 bg-navy-deep/60 p-8 md:p-10">
-              <div className="grid gap-8 md:grid-cols-2">
-                <label className="block"><span className="eyebrow !text-[0.65rem]">Nome</span><input name="nome" required autoComplete="name" className={field} placeholder="Seu nome" /></label>
-                <label className="block"><span className="eyebrow !text-[0.65rem]">E-mail</span><input name="email" type="email" required autoComplete="email" className={field} placeholder="voce@email.com" /></label>
-              </div>
-              <div className="grid gap-8 md:grid-cols-2">
-                <label className="block"><span className="eyebrow !text-[0.65rem]">Telefone</span><input name="telefone" type="tel" autoComplete="tel" className={field} placeholder="(00) 00000-0000" /></label>
-                <label className="block">
-                  <span className="eyebrow !text-[0.65rem]">Serviço</span>
-                  <select name="servico" className={`${field} [&>option]:bg-navy`}>{services.map((s) => <option key={s}>{s}</option>)}</select>
-                </label>
-              </div>
-              <label className="block"><span className="eyebrow !text-[0.65rem]">Mensagem</span><textarea name="mensagem" required rows={5} className={`${field} resize-none`} placeholder="Descreva o projeto, local e prazo desejado" /></label>
-              <div className="flex flex-wrap items-center gap-6">
-                <button type="submit" className="rounded-full bg-mist px-8 py-3.5 text-[0.78rem] font-medium uppercase tracking-[0.18em] text-navy transition-colors duration-500 hover:bg-steel">
-                  Enviar pelo WhatsApp
-                </button>
-                <button type="submit" value="email" className="link-u text-sm text-mist/75 hover:text-mist">
-                  Prefiro enviar por e-mail
-                </button>
-                {sent && <p role="status" className="text-sm text-steel">{sent === 'email' ? 'Abrimos seu aplicativo de e-mail para concluir o envio.' : 'Abrimos o WhatsApp com a mensagem pronta. Basta enviar.'}</p>}
-              </div>
-              <p className="text-xs text-mist/40">Usamos seus dados apenas para responder ao seu contato (LGPD).</p>
-            </form>
-          </Reveal>
-        </div>
+        <form onSubmit={submit}>
+          <div className="grid border-l border-t border-line sm:grid-cols-2">
+            <label className="cell"><span>Nome</span><input id="nome" name="nome" required autoComplete="name" maxLength={100} /></label>
+            <label className="cell"><span>Cidade da obra ou do imóvel</span><input id="cidade" name="cidade" required maxLength={100} /></label>
+            <label className="cell"><span>Serviço</span>
+              <select id="servico" name="servico" required defaultValue={inicial}>
+                <option value="">Selecione</option>
+                {services.map((s) => <option key={s.id}>{s.name}</option>)}
+                <option>Mais de um serviço</option>
+                <option>Ainda não sei</option>
+              </select>
+            </label>
+            <label className="cell"><span>Fase</span>
+              <select id="fase" name="fase" required defaultValue=""><option value="">Selecione</option>{fases.map((f) => <option key={f}>{f}</option>)}</select>
+            </label>
+            <label className="cell sm:col-span-2"><span>O que você precisa</span><textarea id="mensagem" name="mensagem" required rows={5} maxLength={1500} /></label>
+          </div>
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7">
+            <button type="submit" className="btn btn-full">Enviar pelo WhatsApp</button>
+            <button type="submit" value="email" className="txt min-h-11 font-semibold">Prefiro enviar por e-mail</button>
+          </div>
+          {sent && (
+            <p role="status" className="mt-6 border-l-4 border-navy pl-4">
+              {sent.via === 'email' ? 'Seu aplicativo de e-mail deve abrir com o pedido pronto.' : 'O WhatsApp deve abrir com o pedido pronto. Falta só enviar.'}{' '}
+              <a className="txt font-semibold" href={sent.href} target="_blank" rel="noopener noreferrer">Não abriu? Toque aqui.</a>
+            </p>
+          )}
+          <p className="mt-6 text-[.85rem] text-slate">Seus dados são usados apenas para responder a este contato.</p>
+        </form>
       </section>
     </>
   )

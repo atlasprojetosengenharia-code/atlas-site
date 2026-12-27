@@ -1,176 +1,109 @@
-import { useGSAP } from '@gsap/react'
-import { motion } from 'framer-motion'
-import { ArrowRight, Calculator, ClipboardList, HardHat, Layers3, PencilRuler, ShieldCheck, FileCheck2, Cpu, Eye } from 'lucide-react'
-import { useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import HeroCanvas from '../components/HeroCanvas'
-import { SoftwareCard } from '../components/SoftwareShowcase'
-import { Button, ParallaxPattern, Reveal, SectionHead, SplitReveal } from '../components/ui'
-import { gsap, prefersReducedMotion } from '../lib/motion'
+import { Chamada } from '../components/Layout'
+import Obra from '../components/Obra'
+import Projeto from '../components/Projeto'
+import { projects } from '../config/projectsData'
+import { asset, wa } from '../lib'
 
-const services = [
-  { icon: Calculator, title: 'Cálculo Estrutural', text: 'Dimensionamento em concreto, aço e madeira, fundações e contenções.' },
-  { icon: PencilRuler, title: 'Projetos Arquitetônicos', text: 'Do estudo preliminar ao projeto executivo, compatibilizado.' },
-  { icon: Layers3, title: 'Projetos Complementares', text: 'Hidrossanitário, elétrico, SPDA, incêndio e demais disciplinas integradas.' },
-  { icon: ClipboardList, title: 'Orçamentação', text: 'Quantitativos, composições de custo e cronograma físico-financeiro.' },
-  { icon: HardHat, title: 'Administração de Obras', text: 'Gestão de prazo, qualidade e custo até a entrega.' },
+const situacoes = [
+  ['Vou construir ou ampliar', 'Arquitetura, estrutura e instalações compatibilizadas antes de a obra começar.', 'arquitetura'],
+  ['Preciso regularizar um imóvel', 'Levantamento, planta e memorial descritivo para a prefeitura e o cartório.', 'topografia'],
+  ['Quero saber quanto a obra custa', 'Quantitativos, planilha por etapa e cronograma físico-financeiro.', 'orcamento'],
+  ['Apareceu fissura, umidade ou ferrugem', 'Vistoria, causa provável e o que fazer primeiro, em laudo técnico.', 'laudos'],
+  ['Tenho um talude ou desnível', 'Contenção calculada a partir da sondagem, com drenagem prevista.', 'contencoes'],
 ]
 
-const trust = [
-  { icon: ShieldCheck, title: 'Responsabilidade técnica', text: 'Projetos com ART e responsável técnico habilitado.' },
-  { icon: FileCheck2, title: 'Normas ABNT', text: 'Dimensionamento e verificações segundo as normas aplicáveis a cada caso.' },
-  { icon: Cpu, title: 'Ferramentas próprias', text: 'Software desenvolvido internamente para cálculos geotécnicos e estruturais.' },
-  { icon: Eye, title: 'Transparência', text: 'Memoriais, premissas e orçamentos claros para o cliente acompanhar.' },
+const etapas = [
+  ['Conversa', 'Você conta o que precisa e envia o que já tem.'],
+  ['Proposta', 'Escopo, prazo, entregas e valor por escrito.'],
+  ['Projeto', 'Desenvolvimento com revisões combinadas.'],
+  ['Entrega', 'Pranchas, memoriais e ART, com apoio na execução.'],
 ]
 
-function Hero() {
-  const root = useRef<HTMLElement>(null)
-
-  useGSAP(
-    () => {
-      if (prefersReducedMotion()) return
-      gsap.from('[data-hero-fade]', { opacity: 0, y: 24, duration: 1, stagger: 0.12, delay: 1.1, ease: 'power3.out' })
-      gsap.to('[data-hero-parallax]', {
-        yPercent: 18,
-        ease: 'none',
-        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
-      })
-    },
-    { scope: root },
-  )
-
-  return (
-    <section ref={root} className="relative flex min-h-screen items-center overflow-hidden bg-gradient-to-br from-slate/70 via-navy to-navy-deep">
-      <div data-hero-parallax className="absolute inset-0">
-        <HeroCanvas />
-      </div>
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_50%,rgb(21_37_62/0.0),rgb(13_24_41/0.75)_75%)]" />
-
-      <div className="relative mx-auto w-full max-w-7xl px-6 pt-28">
-        <p data-hero-fade className="eyebrow mb-8">Projetos e Engenharia</p>
-        <SplitReveal as="h1" onLoad delay={0.9} className="max-w-4xl text-5xl leading-[1.05] md:text-7xl lg:text-[5.5rem]">
-          Engenharia que sustenta <em>cada etapa</em> da sua obra
-        </SplitReveal>
-        <p data-hero-fade className="mt-9 max-w-xl text-base leading-relaxed text-mist/70 md:text-lg">
-          Cálculo estrutural, geotecnia, projetos arquitetônicos e complementares, orçamentação e administração de obras, com rigor técnico do primeiro traço à entrega.
-        </p>
-        <div data-hero-fade className="mt-11 flex flex-wrap gap-4">
-          <Button to="/contato">
-            Solicitar orçamento <ArrowRight size={16} />
-          </Button>
-          <Button to="/software" variant="ghost">
-            Conhecer o software
-          </Button>
-        </div>
-      </div>
-
-      <div data-hero-fade className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 lg:[@media(min-height:900px)]:flex">
-        <span className="eyebrow !text-[0.6rem]">Role</span>
-        <motion.span className="h-10 w-px bg-steel/60" animate={{ scaleY: [0.2, 1, 0.2], originY: 0 }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
-      </div>
-    </section>
-  )
-}
-
-function About() {
-  return (
-    <section className="relative overflow-hidden bg-mist py-28 text-navy">
-      <ParallaxPattern className="!opacity-[0.05] [filter:invert(1)_brightness(0.2)]" speed={80} />
-      <div className="relative mx-auto grid max-w-7xl gap-16 px-6 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <Reveal>
-            <p className="eyebrow mb-5 !text-slate">Sobre a Atlas</p>
-          </Reveal>
-          <SplitReveal as="h2" className="text-4xl leading-[1.1] md:text-6xl">
-            Precisão técnica com <em>olhar de obra</em>
-          </SplitReveal>
-        </div>
-        <div className="space-y-5 leading-relaxed text-slate">
-          <Reveal>
-            <p>
-              A Atlas Projetos e Engenharia reúne projeto, cálculo e gestão em uma única equipe. Entendemos a obra por dentro: cada decisão estrutural considera custo, prazo e execução.
-            </p>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p>
-              Além dos serviços, desenvolvemos nossos próprios softwares de engenharia, aplicados nos nossos projetos e disponibilizados para download.
-            </p>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <Link to="/servicos" className="link-u inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-navy">
-              Ver serviços <ArrowRight size={15} />
-            </Link>
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Services() {
-  return (
-    <section className="relative bg-navy py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHead eyebrow="Serviços" title={<>Soluções integradas, do <em>projeto</em> à obra</>}>
-          Um único parceiro técnico para que sua obra seja segura, econômica e executável.
-        </SectionHead>
-        <div className="grid gap-px overflow-hidden rounded-2xl border border-mist/10 bg-mist/10 sm:grid-cols-2 lg:grid-cols-5">
-          {services.map(({ icon: Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 0.08} className="group relative bg-navy p-7 transition-colors duration-500 hover:bg-slate/30">
-              <Icon size={30} strokeWidth={1.2} className="mb-8 text-steel transition-transform duration-500 group-hover:-translate-y-1" />
-              <h3 className="mb-3 text-2xl">{title}</h3>
-              <p className="text-sm leading-relaxed text-mist/60">{text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Trust() {
-  return (
-    <section className="relative overflow-hidden bg-navy-deep py-28">
-      <div className="mx-auto max-w-7xl px-6">
-        <SectionHead eyebrow="Por que a Atlas" title={<>Confiança construída em <em>método</em></>} />
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {trust.map(({ icon: Icon, title, text }, i) => (
-            <Reveal key={title} delay={i * 0.08}>
-              <div className="border-t border-steel/40 pt-6">
-                <Icon size={24} strokeWidth={1.3} className="mb-5 text-steel" />
-                <h3 className="mb-2 text-xl">{title}</h3>
-                <p className="text-sm leading-relaxed text-mist/60">{text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
+const duvidas = [
+  ['O que preciso enviar para receber uma proposta?', 'A cidade, o serviço e a fase da obra já bastam para começar. Se tiver arquitetura, sondagem, matrícula ou fotos, envie na conversa: a proposta fica mais precisa.'],
+  ['Preciso de sondagem do terreno?', 'Para dimensionar fundações e contenções, a investigação do solo é o ponto de partida. Se você ainda não tem, orientamos sobre o que contratar.'],
+  ['Posso contratar só uma etapa?', 'Sim. Dá para contratar apenas o estrutural, o orçamento ou a regularização, por exemplo.'],
+  ['Já tenho o projeto de arquitetura. Vocês continuam dele?', 'Sim. Conferimos o arquivo recebido e desenvolvemos a estrutura e as instalações a partir dele.'],
+]
 
 export default function Home() {
   return (
     <>
-      <Hero />
-      <About />
-      <Services />
-      <section className="bg-navy px-6 pb-28">
-        <div className="mx-auto max-w-7xl">
-          <SoftwareCard compact />
+      <section className="lg:grid lg:min-h-[min(46rem,calc(100svh-5rem))] lg:grid-cols-2">
+        <div className="flex items-center px-[clamp(1.25rem,4vw,2.5rem)] py-14 lg:py-16 lg:pl-[calc(max(0px,(100vw-80rem)/2)+clamp(1.25rem,4vw,2.5rem))]">
+          <div>
+            <h1>Do terreno à obra pronta, com tudo calculado.</h1>
+            <p className="lead mt-6">Levantamento, arquitetura, estrutura, instalações, orçamento e acompanhamento. As disciplinas se resolvem no projeto, não no canteiro.</p>
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+              <Link to="/contato" className="btn btn-full">Pedir proposta</Link>
+              <a href={wa()} target="_blank" rel="noopener noreferrer" className="btn btn-line">Chamar no WhatsApp</a>
+            </div>
+          </div>
+        </div>
+        <div className="on-navy px-[clamp(1.25rem,3vw,3rem)] py-8"><Obra /></div>
+      </section>
+
+      <section className="wrap band">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <h2 className="lg:sticky lg:top-32 lg:self-start">Por onde você está começando?</h2>
+          <ul className="rows rise">
+            {situacoes.map(([t, d, id]) => (
+              <li key={id}>
+                <Link to={`/servicos#${id}`} className="group flex items-center justify-between gap-6 py-6">
+                  <span><strong className="block text-xl font-semibold tracking-tight md:text-2xl">{t}</strong><span className="mt-1.5 block text-slate">{d}</span></span>
+                  <ArrowRight className="shrink-0 transition-transform duration-300 group-hover:translate-x-2" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-      <Trust />
-      <section className="relative overflow-hidden bg-slate/40 py-24 text-center">
-        <div className="relative mx-auto max-w-3xl px-6">
-          <SplitReveal as="h2" className="text-4xl leading-tight md:text-5xl">
-            Vamos tirar o seu <em>projeto</em> do papel?
-          </SplitReveal>
-          <Reveal delay={0.2} className="mt-10">
-            <Button to="/contato">Fale com a Atlas</Button>
-          </Reveal>
+
+      <section className="bg-mist">
+        <div className="wrap band">
+          <h2>Um processo sem surpresa</h2>
+          <ol className="rise mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {etapas.map(([t, d]) => (
+              <li key={t} className="border-t-2 border-navy pt-5"><h3>{t}</h3><p className="mt-2 text-slate">{d}</p></li>
+            ))}
+          </ol>
         </div>
       </section>
+
+      <section className="wrap band">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+          <h2>Projeto em destaque</h2>
+          {projects.length > 1 && <Link to="/projetos" className="txt font-semibold">Ver todos os projetos</Link>}
+        </div>
+        <Projeto p={projects[0]} />
+      </section>
+
+      <section className="on-navy overflow-hidden">
+        <div className="wrap band grid items-center gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-16">
+          <div>
+            <h2>Desenvolvemos nossa própria ferramenta de cálculo</h2>
+            <p className="lead mt-6">A Calculadora de Contenções lê a sondagem SPT e verifica seis tipos de contenção. Está em fase de testes e pode ser baixada para avaliação.</p>
+            <Link to="/software" className="btn btn-line mt-8">Conhecer o software</Link>
+          </div>
+          <img src={asset('images/software/tela-03.jpg')} alt="Tela da Calculadora de Contenções com um muro de gravidade" width="1600" height="868" loading="lazy" className="rise w-full" />
+        </div>
+      </section>
+
+      <section className="wrap band grid gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <h2>Dúvidas comuns</h2>
+        <div className="rows">
+          {duvidas.map(([q, a], k) => (
+            <details key={q} open={k === 0} className="group py-5">
+              <summary className="flex list-none items-center justify-between gap-6 text-lg font-semibold [&::-webkit-details-marker]:hidden">{q}<span aria-hidden className="text-2xl font-normal leading-none transition-transform group-open:rotate-45">+</span></summary>
+              <p className="mt-3 max-w-2xl text-slate">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <Chamada />
     </>
   )
 }

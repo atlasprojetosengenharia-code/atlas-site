@@ -1,97 +1,58 @@
-import { Check } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import { Button, Reveal, SectionHead } from '../components/ui'
-
-const services = [
-  {
-    n: '01',
-    title: 'Cálculo Estrutural',
-    text: 'Projeto estrutural completo com memorial de cálculo, plantas de formas e armação e emissão de ART.',
-    items: ['Concreto armado e protendido', 'Estruturas metálicas e de madeira', 'Fundações (sapatas, estacas, radier)', 'Contenções e muros de arrimo', 'Laudos, reforços e análise de patologias'],
-  },
-  {
-    n: '02',
-    title: 'Projetos Arquitetônicos',
-    text: 'Concepção e desenvolvimento do projeto, com aprovação nos órgãos competentes e compatibilização com os complementares.',
-    items: ['Estudo preliminar e anteprojeto', 'Projeto legal e executivo', 'Reformas e regularização (As Built)', 'Compatibilização com os projetos complementares'],
-  },
-  {
-    n: '03',
-    title: 'Projetos Complementares',
-    text: 'Projetos das demais disciplinas da edificação, desenvolvidos de forma integrada ao estrutural e ao arquitetônico.',
-    items: ['Hidrossanitário e águas pluviais', 'Elétrico e cabeamento estruturado', 'SPDA (para-raios) e aterramento', 'Prevenção e combate a incêndio (PPCI)', 'Gás e climatização', 'Compatibilização entre disciplinas'],
-  },
-  {
-    n: '04',
-    title: 'Orçamentação',
-    text: 'Levantamento de quantitativos e orçamento com base em tabelas oficiais (como SINAPI) e cotações de mercado.',
-    items: ['Quantitativos e composições de custo', 'Cronograma físico-financeiro', 'Planilhas para licitação e financiamento', 'Análise de viabilidade'],
-  },
-  {
-    n: '05',
-    title: 'Administração de Obras',
-    text: 'Gerenciamento da execução para garantir prazo, qualidade e controle de custos.',
-    items: ['Planejamento e controle de cronograma', 'Gestão de equipes e fornecedores', 'Fiscalização e controle tecnológico', 'Medições e prestação de contas'],
-  },
-]
-
-const steps = [
-  ['Briefing', 'Entendemos escopo, terreno, prazo e orçamento.'],
-  ['Proposta', 'Escopo, cronograma e honorários claros.'],
-  ['Desenvolvimento', 'Projeto e cálculo com revisões acordadas.'],
-  ['Entrega', 'Documentos, ART e suporte na execução.'],
-]
+import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Chamada, PageTop } from '../components/Layout'
+import { services } from '../config/services'
 
 export default function Services() {
+  const { hash } = useLocation()
+  const go = useNavigate()
+  const box = useRef<HTMLDivElement>(null)
+  const i = Math.max(0, services.findIndex((s) => '#' + s.id === hash))
+  const s = services[i]
+  const pick = (k: number) => go({ hash: services[k].id }, { replace: true, state: { stay: true } })
+
+  // Vindo de um link com âncora, leva direto às abas
+  const arrived = useRef(!!hash)
+  useEffect(() => {
+    if (arrived.current) box.current?.scrollIntoView()
+  }, [])
+
+  const keys = (e: KeyboardEvent) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]
+    if (!d) return
+    e.preventDefault()
+    const k = (i + d + services.length) % services.length
+    pick(k)
+    document.getElementById('aba-' + services[k].id)?.focus()
+  }
+
   return (
     <>
-      <PageHero eyebrow="Serviços" title={<>O que a Atlas <em>entrega</em></>}>
-        Cinco frentes que se complementam: você pode contratar uma etapa ou o pacote completo.
-      </PageHero>
-
-      <section className="bg-navy py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          {services.map((s) => (
-            <Reveal key={s.n} className="grid gap-8 border-t border-mist/10 py-14 md:grid-cols-[120px_1fr_1fr]">
-              <span className="font-display text-6xl text-steel/60">{s.n}</span>
-              <div>
-                <h2 className="mb-4 text-3xl md:text-4xl">{s.title}</h2>
-                <p className="max-w-md leading-relaxed text-mist/65">{s.text}</p>
-              </div>
-              <ul className="space-y-3">
-                {s.items.map((it) => (
-                  <li key={it} className="flex items-start gap-3 text-sm text-mist/80">
-                    <Check size={16} className="mt-0.5 shrink-0 text-steel" /> {it}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+      <PageTop title="Serviços">Contrate uma etapa ou o pacote completo. Em cada serviço, você sabe desde o início o que vai receber.</PageTop>
+      <section ref={box} className="wrap band grid scroll-mt-20 gap-10 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+        <label className="block lg:hidden">
+          <span className="mb-2 block font-semibold">Escolha o serviço</span>
+          <select value={s.id} onChange={(e) => pick(services.findIndex((x) => x.id === e.target.value))} className="min-h-12 w-full border border-navy bg-white px-3 text-base font-medium">
+            {services.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+        </label>
+        <div role="tablist" aria-label="Serviços" aria-orientation="vertical" onKeyDown={keys} className="hidden self-start border-t border-line lg:block">
+          {services.map((x, k) => (
+            <button key={x.id} id={'aba-' + x.id} role="tab" aria-selected={k === i} aria-controls="painel" tabIndex={k === i ? 0 : -1} onClick={() => pick(k)} className="tab">{x.name}</button>
           ))}
         </div>
-      </section>
-
-      <section className="bg-mist py-24 text-navy">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHead eyebrow="Como trabalhamos" title={<>Um processo <em>claro</em></>} />
-          <div className="grid gap-8 md:grid-cols-4">
-            {steps.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 0.1}>
-                <div className="border-t-2 border-navy pt-5">
-                  <span className="eyebrow !text-slate">Etapa {i + 1}</span>
-                  <h3 className="mb-2 mt-2 text-2xl">{t}</h3>
-                  <p className="text-sm leading-relaxed text-slate">{d}</p>
-                </div>
-              </Reveal>
-            ))}
+        <div id="painel" role="tabpanel" aria-labelledby={'aba-' + s.id} key={s.id} className="swap lg:min-h-[36rem]">
+          <h2>{s.name}</h2>
+          <p className="lead mt-4">{s.intro}</p>
+          <h3 className="mt-10">O que você recebe</h3>
+          <ul className="rows mt-4">{s.gets.map((g) => <li key={g} className="py-3.5">{g}</li>)}</ul>
+          <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[.95rem] text-slate">{s.note}</p>
+            <Link to={`/contato?servico=${s.id}`} className="btn btn-full shrink-0">Pedir proposta deste serviço</Link>
           </div>
         </div>
       </section>
-
-      <section className="bg-navy py-24 text-center">
-        <Reveal>
-          <Button to="/contato">Solicitar orçamento</Button>
-        </Reveal>
-      </section>
+      <Chamada />
     </>
   )
 }

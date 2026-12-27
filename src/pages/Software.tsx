@@ -1,72 +1,60 @@
-import { Download, Scale } from 'lucide-react'
-import PageHero from '../components/PageHero'
-import { SoftwareCard } from '../components/SoftwareShowcase'
-import SoftwareSlides from '../components/SoftwareSlides'
-import { Button, Reveal, SectionHead } from '../components/ui'
+import { useState } from 'react'
+import { PageTop } from '../components/Layout'
 import { software } from '../config/site'
+import { asset } from '../lib'
 
-const steps = [
-  ['Acesse as Releases', 'Abra a página de versões no GitHub e escolha a mais recente.'],
-  ['Baixe o arquivo .zip', 'Na seção "Assets", baixe o .zip e descompacte. Não requer instalação (Windows 10/11, 64 bits).'],
-  ['Execute e calcule', 'Abra o CalculadoraContencoes.exe, importe sua sondagem SPT, defina o perfil da contenção e verifique a estabilidade.'],
+const telas = [
+  ['02', 'Sondagem SPT', 'Camadas, NSPT, correlações ajustáveis, nível d’água e perfil do solo.'],
+  ['03', 'Muro de gravidade', 'Tombamento, deslizamento e tensões na base, com diagrama de empuxo.'],
+  ['04', 'Muro de flexão', 'Verificações da parede e da sapata, com detalhamento da armadura.'],
+  ['05', 'Cortina atirantada', 'Tirantes por nível, cargas de trabalho e de ensaio conforme a NBR 5629.'],
+  ['06', 'Estaca-prancha', 'Ficha de projeto, momento máximo e módulo resistente do perfil.'],
+  ['07', 'Parede de estacas', 'Justapostas, secantes ou espaçadas, com taxa de armadura.'],
+  ['08', 'Solo grampeado', 'Cunha crítica, arrancamento e tração dos grampos conforme a NBR 16920-2.'],
+]
+const passos = [
+  ['Abra as versões', 'A página de downloads fica no GitHub. Escolha a mais recente.'],
+  ['Baixe o arquivo .zip', 'Está na seção "Assets". Descompacte: não requer instalação (Windows 10/11, 64 bits).'],
+  ['Execute', 'Abra o CalculadoraContencoes.exe, importe a sondagem e defina a contenção.'],
 ]
 
 export default function Software() {
+  const [i, setI] = useState(0)
+  const [n, t, d] = telas[i]
   return (
     <>
-      <PageHero eyebrow="Software" title={<>Calculadora de <em>Contenções</em></>}>
-        Ferramenta própria da Atlas, em fase de desenvolvimento e teste (versão pré-alpha), com versões disponíveis para download.
-      </PageHero>
+      <PageTop title="Calculadora de Contenções">Programa da Atlas para verificar a estabilidade de contenções a partir de sondagens SPT. Versão pré-alpha, em desenvolvimento e teste.</PageTop>
 
-      <section className="bg-navy py-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <SoftwareCard />
-        </div>
-      </section>
-
-      <section className="bg-navy-deep py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHead eyebrow="Conheça por dentro" title={<>As telas do <em>software</em></>}>
-            Seis tipos de contenção, com sondagem SPT, verificações e memorial segundo as normas ABNT.
-          </SectionHead>
-          <Reveal>
-            <SoftwareSlides />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed tracking-wide text-mist/45">
-              ABNT NBR 11682:2009 · NBR 6122:2019 · NBR 5629:2018 · NBR 16920-2:2021 · NBR 6118:2023
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="bg-navy py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <SectionHead eyebrow="Como obter" title={<>Baixe em <em>três passos</em></>} />
-          <div className="grid gap-10 md:grid-cols-3">
-            {steps.map(([t, d], i) => (
-              <Reveal key={t} delay={i * 0.1}>
-                <span className="font-display text-5xl text-steel/60">0{i + 1}</span>
-                <h3 className="mb-2 mt-3 text-2xl">{t}</h3>
-                <p className="text-sm leading-relaxed text-mist/60">{d}</p>
-              </Reveal>
+      <section className="wrap band">
+        <div className="grid gap-10 lg:grid-cols-[1fr_2.4fr] lg:gap-14">
+          <div role="group" aria-label="Telas do programa" className="self-start border-t border-line">
+            {telas.map(([k, nome], j) => (
+              <button key={k} aria-pressed={j === i} aria-selected={j === i} onClick={() => setI(j)} className="tab !py-3">{nome}</button>
             ))}
           </div>
-          <Reveal delay={0.2} className="mt-14 flex flex-wrap gap-4">
-            <Button href={software.releases} external glow>
-              <Download size={16} /> Baixar Versão Recente / Releases
-            </Button>
-          </Reveal>
+          <figure className="order-first lg:order-none">
+            <img key={n} src={asset(`images/software/tela-${n}.jpg`)} alt={`Tela do programa: ${t}`} width="1600" height="867" className="swap w-full border border-line" />
+            <figcaption className="mt-4 text-slate" aria-live="polite">{d}</figcaption>
+          </figure>
+        </div>
+        <p className="mt-10 text-[.95rem] text-slate">Normas consideradas: NBR 11682:2009, NBR 6122:2019, NBR 5629:2018, NBR 16920-2:2021 e NBR 6118:2023.</p>
+      </section>
+
+      <section className="bg-mist">
+        <div className="wrap band">
+          <h2>Como baixar</h2>
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+            {passos.map(([a, b]) => <li key={a} className="border-t-2 border-navy pt-5"><h3>{a}</h3><p className="mt-2 text-slate">{b}</p></li>)}
+          </ol>
+          <a href={software.releases} target="_blank" rel="noopener noreferrer" className="btn btn-full mt-10">Baixar a versão mais recente</a>
         </div>
       </section>
 
-      <section className="bg-mist py-16 text-navy">
-        <Reveal className="mx-auto flex max-w-4xl items-start gap-5 px-6">
-          <Scale size={26} strokeWidth={1.3} className="mt-1 shrink-0 text-slate" />
-          <p className="text-sm leading-relaxed text-slate">
-            <strong className="text-navy">Aviso técnico:</strong> o programa está em fase de desenvolvimento e teste (versão pré-alpha) e pode conter erros ou mudar sem aviso. Ele é uma ferramenta de apoio e não substitui a análise, o julgamento e a responsabilidade técnica do engenheiro habilitado. Verifique premissas e resultados antes de utilizá-los em projeto.
-          </p>
-        </Reveal>
+      <section className="on-navy">
+        <div className="wrap py-14">
+          <h3>Aviso técnico</h3>
+          <p className="soft mt-3 max-w-3xl">O programa pode conter erros ou mudar sem aviso. É uma ferramenta de apoio e não substitui a análise, o julgamento e a responsabilidade técnica do engenheiro habilitado. Verifique premissas e resultados antes de usá-los em projeto.</p>
+        </div>
       </section>
     </>
   )

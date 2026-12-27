@@ -1,6 +1,6 @@
 # Atlas Projetos e Engenharia: site
 
-Vite + React 19 + TypeScript + Tailwind v4 · GSAP (ScrollTrigger, SplitText, Flip) · Framer Motion · Lenis · Radix UI.
+Vite + React 19 + TypeScript + Tailwind v4 · Radix UI.
 
 ## Rodar
 ```
@@ -15,6 +15,8 @@ npm run build      # gera dist/ (+ 404.html para rotas SPA)
 | E-mail, telefone, WhatsApp, cidade, CNPJ, CREA, links do GitHub | `src/config/site.ts` |
 | Projetos e fotos da galeria | `src/config/projectsData.ts` (instruções no topo do arquivo) |
 | Criar pasta de um projeto novo | `npm run project:new -- contencao muro-arrimo-01` |
+| Serviços e o que cada um entrega | `src/config/services.ts` |
+| Desenho da obra em etapas | `src/components/Obra.tsx` |
 | Cores e fontes (tokens da marca) | `src/index.css` (`@theme`) |
 | Logos | `public/brand/` |
 

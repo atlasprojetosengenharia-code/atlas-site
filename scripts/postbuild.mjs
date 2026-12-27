@@ -7,7 +7,7 @@ const base = 'https://www.atlasprojetos.eng.br/'
 const home = readFileSync('dist/index.html', 'utf8')
 
 const routes = {
-  servicos: ['Serviços | Atlas Projetos e Engenharia', 'Cálculo estrutural, projetos arquitetônicos e complementares, orçamentação e administração de obras em Santa Inês – BA e região.'],
+  servicos: ['Serviços | Atlas Projetos e Engenharia', 'Topografia e regularização, arquitetura, estrutura, contenções, instalações, laudos, orçamento e administração de obras.'],
   software: ['Calculadora de Contenções | Atlas Projetos e Engenharia', 'Software da Atlas para verificar a estabilidade de contenções a partir de sondagens SPT. Versão pré-alpha para download.'],
   projetos: ['Projetos | Atlas Projetos e Engenharia', 'Conheça projetos de engenharia desenvolvidos pela Atlas Projetos e Engenharia.'],
   contato: ['Contato | Atlas Projetos e Engenharia', 'Solicite um orçamento à Atlas Projetos e Engenharia por WhatsApp, telefone ou e-mail.'],
