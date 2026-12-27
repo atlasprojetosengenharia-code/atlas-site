@@ -64,7 +64,7 @@ function Hero() {
         </div>
       </div>
 
-      <div data-hero-fade className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex">
+      <div data-hero-fade className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 lg:[@media(min-height:900px)]:flex">
         <span className="eyebrow !text-[0.6rem]">Role</span>
         <motion.span className="h-10 w-px bg-steel/60" animate={{ scaleY: [0.2, 1, 0.2], originY: 0 }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }} />
       </div>

@@ -5,10 +5,10 @@ import { software } from '../config/site'
 import { Button, Reveal } from './ui'
 
 const badges = [
-  { icon: Cpu, label: 'Rust Engine' },
-  { icon: ScrollText, label: 'SPT Boring Logs Processing' },
-  { icon: Layers, label: 'Structural Stability' },
-  { icon: Droplets, label: 'Hydraulic Stability' },
+  { icon: Cpu, label: 'Motor em Rust' },
+  { icon: ScrollText, label: 'Leitura de sondagens SPT' },
+  { icon: Layers, label: 'Estabilidade estrutural' },
+  { icon: Droplets, label: 'Estabilidade hidráulica' },
 ]
 
 const lines = [

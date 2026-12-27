@@ -37,6 +37,8 @@ export default function Projects() {
   )
 
   const list = projects.filter((p) => filter === 'all' || p.category === filter)
+  // Só mostra filtros de categorias que já têm projeto cadastrado
+  const used = categories.filter((c) => projects.some((p) => p.category === c.id))
   const label = (id: CategoryId) => categories.find((c) => c.id === id)!.label
 
   return (
@@ -48,7 +50,7 @@ export default function Projects() {
       <section className="bg-navy py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-12 flex flex-wrap gap-3" role="tablist" aria-label="Filtrar projetos">
-            {[{ id: 'all' as const, label: 'Todos' }, ...categories].map((c) => (
+            {[{ id: 'all' as const, label: 'Todos' }, ...used].map((c) => (
               <button
                 key={c.id}
                 role="tab"

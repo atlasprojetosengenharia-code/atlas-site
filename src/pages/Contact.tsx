@@ -9,23 +9,24 @@ const services = ['Cálculo estrutural', 'Projeto arquitetônico', 'Orçamentaç
 const field = 'w-full border-b border-mist/25 bg-transparent py-3 text-mist placeholder:text-mist/35 transition-colors focus:border-steel focus:outline-none'
 
 export default function Contact() {
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState<'' | 'email' | 'whatsapp'>('')
 
   /*
-   * Sem backend: o formulário abre o e-mail do visitante já preenchido (mailto).
-   * Para envio direto, troque por um serviço como Formspree: fetch('https://formspree.io/f/SEU_ID', ...)
+   * Sem backend: o envio abre o WhatsApp da Atlas com a mensagem pronta.
+   * O botão secundário abre o aplicativo de e-mail (mailto).
    */
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    const byEmail = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'email'
     const d = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
     const body = `Nome: ${d.nome}\nE-mail: ${d.email}\nTelefone: ${d.telefone || '-'}\nServiço: ${d.servico}\n\n${d.mensagem}`
-    if (site.email) {
+    if (byEmail) {
       window.location.href = `mailto:${site.email}?subject=${encodeURIComponent('Contato pelo site: ' + d.servico)}&body=${encodeURIComponent(body)}`
     } else {
       const msg = `Olá! Vim pelo site da Atlas.\n\n${body}`
       window.open(`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
     }
-    setSent(true)
+    setSent(byEmail ? 'email' : 'whatsapp')
   }
 
   const items = [
@@ -83,9 +84,12 @@ export default function Contact() {
               <label className="block"><span className="eyebrow !text-[0.65rem]">Mensagem</span><textarea name="mensagem" required rows={5} className={`${field} resize-none`} placeholder="Descreva o projeto, local e prazo desejado" /></label>
               <div className="flex flex-wrap items-center gap-6">
                 <button type="submit" className="rounded-full bg-mist px-8 py-3.5 text-[0.78rem] font-medium uppercase tracking-[0.18em] text-navy transition-colors duration-500 hover:bg-steel">
-                  Enviar mensagem
+                  Enviar pelo WhatsApp
                 </button>
-                {sent && <p role="status" className="text-sm text-steel">{site.email ? 'Abrimos seu aplicativo de e-mail para concluir o envio.' : 'Abrimos o WhatsApp com a mensagem pronta. Basta enviar.'}</p>}
+                <button type="submit" value="email" className="link-u text-sm text-mist/75 hover:text-mist">
+                  Prefiro enviar por e-mail
+                </button>
+                {sent && <p role="status" className="text-sm text-steel">{sent === 'email' ? 'Abrimos seu aplicativo de e-mail para concluir o envio.' : 'Abrimos o WhatsApp com a mensagem pronta. Basta enviar.'}</p>}
               </div>
               <p className="text-xs text-mist/40">Usamos seus dados apenas para responder ao seu contato (LGPD).</p>
             </form>

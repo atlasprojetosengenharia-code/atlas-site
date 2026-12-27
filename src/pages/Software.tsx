@@ -7,8 +7,8 @@ import { software } from '../config/site'
 
 const steps = [
   ['Acesse as Releases', 'Abra a página de versões no GitHub e escolha a mais recente.'],
-  ['Baixe o instalador', 'Faça o download do arquivo da sua plataforma na seção "Assets".'],
-  ['Execute e calcule', 'Importe sua sondagem SPT, defina o perfil da contenção e verifique a estabilidade.'],
+  ['Baixe o arquivo .zip', 'Na seção "Assets", baixe o .zip e descompacte. Não requer instalação (Windows 10/11, 64 bits).'],
+  ['Execute e calcule', 'Abra o CalculadoraContencoes.exe, importe sua sondagem SPT, defina o perfil da contenção e verifique a estabilidade.'],
 ]
 
 export default function Software() {

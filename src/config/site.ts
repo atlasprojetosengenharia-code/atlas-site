@@ -1,13 +1,13 @@
 // Dados institucionais. Campos vazios ('') não aparecem no site.
 export const site = {
   name: 'Atlas Projetos e Engenharia',
-  legalName: 'Atlas Projetos e Engenharia LTDA',
+  legalName: 'Atlas Projetos e Engenharia', // incluir "LTDA" e o CNPJ quando o registro sair
   domain: 'www.atlasprojetos.eng.br',
   email: 'contato@atlasprojetos.eng.br',
   phone: '(73) 98103-1866',
   whatsapp: '5573981031866', // somente dígitos com DDI
   instagram: 'atlasprojetos.eng.br', // usuário, sem @
-  city: '', // ex.: 'São Paulo – SP'
+  city: 'Santa Inês – BA',
   cnpj: '', // ex.: '00.000.000/0001-00'
   crea: '', // ex.: 'CREA-SP 0000000000'
   responsible: '', // Responsável técnico
