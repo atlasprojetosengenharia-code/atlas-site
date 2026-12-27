@@ -18,13 +18,14 @@ const etapas = [
   ['Conversa', 'Você conta o que precisa e envia o que já tem.'],
   ['Proposta', 'Escopo, prazo, entregas e valor por escrito.'],
   ['Projeto', 'Desenvolvimento com revisões combinadas.'],
-  ['Entrega', 'Pranchas, memoriais e ART, com apoio na execução.'],
+  ['Entrega', 'Pranchas, memoriais e ART do profissional responsável.'],
 ]
 
 const duvidas = [
   ['O que preciso enviar para receber uma proposta?', 'A cidade, o serviço e a fase da obra já bastam para começar. Se tiver arquitetura, sondagem, matrícula ou fotos, envie na conversa: a proposta fica mais precisa.'],
   ['Preciso de sondagem do terreno?', 'Para dimensionar fundações e contenções, a investigação do solo é o ponto de partida. Se você ainda não tem, orientamos sobre o que contratar.'],
   ['Posso contratar só uma etapa?', 'Sim. Dá para contratar apenas o estrutural, o orçamento ou a regularização, por exemplo.'],
+  ['Quem desenvolve cada projeto?', 'A Atlas coordena o conjunto. Algumas disciplinas são feitas por profissionais parceiros, e cada serviço técnico tem ART do profissional habilitado que responde por ele. A proposta informa quem é.'],
   ['Já tenho o projeto de arquitetura. Vocês continuam dele?', 'Sim. Conferimos o arquivo recebido e desenvolvemos a estrutura e as instalações a partir dele.'],
 ]
 
